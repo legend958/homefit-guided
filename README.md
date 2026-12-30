@@ -14,8 +14,9 @@ Open the local URL printed by Vite (default `http://localhost:5173`).
 
 ### Environment variables
 
-- `GROQ_API_KEY` — read only by the Vite dev server proxy (`/api/groq`), never bundled into browser code.
+- `GROQ_API_KEY` — read only server-side by the Vite dev proxy and `server.mjs` (`/api/groq`), never bundled into browser code.
 - `VITE_GROQ_MODEL` (optional) — model override (default `llama-3.1-8b-instant`).
+- `GROQ_API_BASE` (optional, production server only) — upstream base URL (default `https://api.groq.com`).
 
 **Important:** Never commit `.env`. Rotate any API key that was shared in chat or exposed elsewhere.
 
@@ -40,6 +41,7 @@ Open the local URL printed by Vite (default `http://localhost:5173`).
 | `npm run dev` | Start Vite dev server with `/api/groq` proxy |
 | `npm run build` | Type-check (`tsc -b`) + production build |
 | `npm run preview` | Preview production build locally |
+| `npm start` | Serve `dist/` with SPA fallback + `/api/groq` server-side proxy (`node server.mjs`) |
 | `npm run test` | Run unit/component tests with Vitest |
 | `npm run test:e2e` | Run Playwright E2E smoke tests (mobile viewport, mocked Groq API) |
 | `npm run lint` | Run ESLint |
@@ -84,6 +86,17 @@ Persistence uses IndexedDB (`homefit-guided` DB, `kv` store) with `localStorage`
 - Active session snapshot persisted on transitions and on `visibilitychange` / `beforeunload`; restored on session refresh with expired-phase clamping.
 - 48px primary tap targets, visible keyboard focus rings, `aria-pressed`/`role="progressbar"` semantics, live timer labels, and `prefers-reduced-motion` support.
 - Route-level code splitting via `React.lazy` keeps initial bundles small.
+
+## Deploying to Render (Web Service)
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `.` (repository root) |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/` |
+
+Environment variables: `GROQ_API_KEY` (required for AI-generated plans; the app falls back to bundled plans without it) and optionally `VITE_GROQ_MODEL`. `PORT` is injected by Render. `server.mjs` has zero runtime dependencies and keeps `GROQ_API_KEY` server-side.
 
 ## Manual mobile QA checklist (iOS Safari / Android Chrome)
 
