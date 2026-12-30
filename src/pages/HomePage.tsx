@@ -256,9 +256,14 @@ export function HomePage() {
             <p className="font-headline text-sm font-600 text-ink">This Week</p>
             <p className="mt-1 text-sm text-ink-muted">{weekly.activeDaysCount} of {weekly.activeDaysTarget} days active</p>
           </div>
-          <Link to="/reports" className="btn-secondary min-h-[48px] px-4 py-2 text-sm">
-            View Report
-          </Link>
+          <div className="flex flex-col gap-2">
+            <Link to="/reports" className="btn-secondary min-h-[48px] px-4 py-2 text-sm">
+              View Report
+            </Link>
+            <Link to="/personalized" className="btn-secondary min-h-[48px] px-4 py-2 text-sm" data-testid="my-workouts-link">
+              My Workouts
+            </Link>
+          </div>
         </div>
         <div className="mt-4 grid grid-cols-7 gap-2">
           {weekly.weekDays.map((day) => (

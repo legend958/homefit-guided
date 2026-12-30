@@ -38,6 +38,11 @@ export function ReportsPage() {
         subtitle="Track your habit with simple, local-only workout history."
       />
 
+      <div className="mb-4 flex gap-2">
+        <Link to="/home" className="btn-secondary min-h-[44px] px-4 py-2 text-sm">Home</Link>
+        <Link to="/personalized" className="btn-secondary min-h-[44px] px-4 py-2 text-sm">My Workouts</Link>
+      </div>
+
       <div className="mb-4 flex items-center gap-2 rounded-md bg-slate-100 p-1">
         {(["daily", "weekly"] as ViewMode[]).map((mode) => (
           <button

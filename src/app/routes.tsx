@@ -7,6 +7,7 @@ const WorkoutPreviewPage = lazy(() => import("@/pages/WorkoutPreviewPage").then(
 const ActiveSessionPage = lazy(() => import("@/pages/ActiveSessionPage").then((m) => ({ default: m.ActiveSessionPage })));
 const WorkoutCompletePage = lazy(() => import("@/pages/WorkoutCompletePage").then((m) => ({ default: m.WorkoutCompletePage })));
 const ReportsPage = lazy(() => import("@/pages/ReportsPage").then((m) => ({ default: m.ReportsPage })));
+const PersonalizedPage = lazy(() => import("@/pages/PersonalizedPage").then((m) => ({ default: m.PersonalizedPage })));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 function RouteFallback() {
@@ -28,6 +29,7 @@ export function AppRoutes() {
         <Route path="/workout/:planId/session" element={<ActiveSessionPage />} />
         <Route path="/workout/:planId/complete" element={<WorkoutCompletePage />} />
         <Route path="/reports" element={<ReportsPage />} />
+        <Route path="/personalized" element={<PersonalizedPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>

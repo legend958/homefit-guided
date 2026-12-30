@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useReducer, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button, Card, PageHeader, ProgressBar, TimerRing } from "@/components/ui";
 import { ExerciseAnimation, ExerciseGifThumbnail } from "@/components/exercise/ExerciseAnimation";
 import { enrichPlanVisuals, resolveExerciseMedia } from "@/content/exerciseMedia";
@@ -32,12 +32,22 @@ import {
   loadMasterExerciseLibrary,
   resolveGifUrl,
   toLibraryPlan,
+  MASTER_EXERCISES_URL,
   type MasterExerciseLibrary,
 } from "@/features/workoutLibrary/masterExercises";
+import { loadLibraryProgress, recordCompletedExercise, saveLibraryProgress } from "@/features/workoutLibrary/progressStore";
+
+type LibraryNavState = {
+  libraryExerciseIds?: string[];
+  libraryTitle?: string;
+  librarySourceUrl?: string;
+} | null;
 
 export function ActiveSessionPage() {
   const { planId = "" } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const libraryNav = (location.state as LibraryNavState) ?? null;
   const [plan, setPlan] = useState<WorkoutPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [state, dispatch] = useReducer(sessionReducer, initialSessionState);
@@ -51,21 +61,36 @@ export function ActiveSessionPage() {
   const [libraryError, setLibraryError] = useState<string | null>(null);
   const [category, setCategory] = useState("ALL");
   const [level, setLevel] = useState("ALL");
+  const [customIds, setCustomIds] = useState<string[] | null>(libraryNav?.libraryExerciseIds ?? null);
+  const [customTitle, setCustomTitle] = useState<string | null>(libraryNav?.libraryTitle ?? null);
 
-  const filteredLibraryExercises = useMemo(
-    () => (library ? filterMasterExercises(library.exercises, { category, level }) : []),
-    [library, category, level],
-  );
+  useEffect(() => {
+    if (!libraryNav?.libraryExerciseIds?.length) return;
+    let mounted = true;
+    void loadMasterExerciseLibrary(undefined, libraryNav.librarySourceUrl || MASTER_EXERCISES_URL)
+      .then((data) => {
+        if (!mounted) return;
+        setLibrary(data);
+        setLibraryMode(true);
+      })
+      .catch((e) => { if (mounted) setLibraryError(e instanceof Error ? e.message : "Could not load workout library."); });
+    return () => { mounted = false; };
+  }, [libraryNav]);
+
+  const filteredLibraryExercises = useMemo(() => {
+    if (!library) return [];
+    if (customIds) {
+      const byId = new Map(library.exercises.map((ex) => [ex.id, ex]));
+      return customIds.map((id) => byId.get(id)).filter((ex): ex is NonNullable<typeof ex> => Boolean(ex));
+    }
+    return filterMasterExercises(library.exercises, { category, level });
+  }, [library, category, level, customIds]);
+
+  const libraryPlanTitle = customTitle
+    ?? `${category === "ALL" ? "All categories" : category} • ${level === "ALL" ? "All levels" : level}`;
   const libraryPlan = useMemo(
-    () =>
-      library
-        ? toLibraryPlan(
-            filteredLibraryExercises,
-            library.sourceUrl,
-            `${category === "ALL" ? "All categories" : category} • ${level === "ALL" ? "All levels" : level}`,
-          )
-        : null,
-    [library, filteredLibraryExercises, category, level],
+    () => (library ? toLibraryPlan(filteredLibraryExercises, library.sourceUrl, libraryPlanTitle) : null),
+    [library, filteredLibraryExercises, libraryPlanTitle],
   );
 
   useEffect(() => {
@@ -128,7 +153,7 @@ export function ActiveSessionPage() {
   }, [libraryMode, plan, restored, state.status]);
 
   useSessionTimer(state, dispatch);
-  useWakeLock(Boolean(plan) && state.status !== "idle" && state.status !== "completed");
+  useWakeLock(Boolean(libraryMode ? libraryPlan : plan) && state.status !== "idle" && state.status !== "completed");
 
   // If we restored and phase time already elapsed while away, advance deterministically via TICK.
   useEffect(() => {
@@ -205,6 +230,8 @@ export function ActiveSessionPage() {
     setLibraryError(null);
     if (libraryMode) {
       setLibraryMode(false);
+      setCustomIds(null);
+      setCustomTitle(null);
       if (plan) dispatch({ type: "START_SESSION", plan, nowMs: Date.now() });
       return;
     }
@@ -222,11 +249,19 @@ export function ActiveSessionPage() {
     setLibraryMode(true);
   }
 
+  function handleMarkDone() {
+    if (libraryMode && library && currentExercise?.exerciseId) {
+      const ex = library.exercises.find((e) => e.id === currentExercise.exerciseId);
+      if (ex) saveLibraryProgress(recordCompletedExercise(loadLibraryProgress(), ex));
+    }
+    dispatch({ type: "MARK_DONE", nowMs: Date.now() });
+  }
+
   if (loading) {
     return <main className="page-wrap"><PageHeader eyebrow="Workout Session" title="Loading session..." subtitle="Preparing your guided workout." /></main>;
   }
 
-  if (!plan || !activePlan || !currentExercise) {
+  if (!activePlan || !currentExercise) {
     return (
       <main className="page-wrap">
         <PageHeader eyebrow="Workout Session" title="Plan not found" subtitle="Build a plan first, then start a session." />
@@ -267,12 +302,12 @@ export function ActiveSessionPage() {
   return (
     <main className="page-wrap pb-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <Link to={`/workout/${plan.id}`} className="btn-secondary min-h-[48px] px-4 py-2 text-sm">Back</Link>
+        <Link to={libraryMode ? "/personalized" : `/workout/${plan?.id ?? ""}`} className="btn-secondary min-h-[48px] px-4 py-2 text-sm">Back</Link>
         <div className="text-right">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-coral-dark">
-            {libraryMode ? activePlan.title : goalDisplayLabel(plan.goal, plan.martialArtsStyle, plan.basketballStyle)}
+            {libraryMode ? activePlan.title : plan ? goalDisplayLabel(plan.goal, plan.martialArtsStyle, plan.basketballStyle) : "Workout Session"}
           </p>
-          <p className="text-xs text-ink-muted">{libraryMode ? "Vector GIF database" : plan.title}</p>
+          <p className="text-xs text-ink-muted">{libraryMode ? "Vector GIF database" : plan?.title ?? "Personalized library"}</p>
         </div>
       </div>
 
@@ -419,7 +454,7 @@ export function ActiveSessionPage() {
             {isRest ? (
               <Button onClick={() => dispatch({ type: "SKIP_REST", nowMs: Date.now() })} aria-label="Skip rest">Skip Rest</Button>
             ) : (
-              <Button onClick={() => dispatch({ type: "MARK_DONE", nowMs: Date.now() })} aria-label="Mark exercise done">Mark Done</Button>
+              <Button onClick={handleMarkDone} aria-label="Mark exercise done">Mark Done</Button>
             )}
           </div>
 
@@ -542,7 +577,7 @@ export function ActiveSessionPage() {
           className="min-h-[44px] px-2 text-sm font-medium text-ink-muted underline underline-offset-4"
           onClick={() => {
             void clearActiveSessionSnapshot();
-            navigate(`/workout/${plan.id}`);
+            navigate(libraryMode ? "/personalized" : `/workout/${plan?.id ?? ""}`);
           }}
           aria-label="End session and return to workout preview"
         >
