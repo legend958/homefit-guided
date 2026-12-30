@@ -7,6 +7,10 @@ import { getUserPreferences, saveUserPreferences } from "@/services/storage/pref
 import { getActiveSessionSnapshot, getCompletedSessions } from "@/services/storage/sessionStorage";
 import { getWeeklyReportSummary } from "@/features/reports/reportSelectors";
 import { getUnifiedActiveDayKeys } from "@/features/workoutLibrary/activity";
+import { LevelFilter } from "@/features/workoutLibrary/LevelFilter";
+import { getInitialLevel, type SelectedLevel } from "@/features/workoutLibrary/levelOptions";
+import { loadExercises, MASTER_EXERCISES_URL } from "@/features/workoutLibrary/data.js";
+import { buildSmartSession } from "@/features/workoutLibrary/sessionBuilder.js";
 import type { BasketballStyle, MartialArtsStyle, UserPreferences, WorkoutPlan } from "@/domain/types";
 import { goalDisplayLabel, goalLabel, martialArtsStyleLabel } from "@/utils/labels";
 
@@ -23,6 +27,9 @@ export function HomePage() {
   const [notice, setNotice] = useState<string | null>(navState?.notice ?? null);
   const [weekly, setWeekly] = useState(() => getWeeklyReportSummary([], new Date()));
   const [resumablePlanId, setResumablePlanId] = useState<string | null>(null);
+  const [selectedLevel, setSelectedLevel] = useState<SelectedLevel>(getInitialLevel);
+  const [skipWarmUp, setSkipWarmUp] = useState(false);
+  const [skipCoolDown, setSkipCoolDown] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -135,6 +142,34 @@ export function HomePage() {
     }
   }
 
+  async function handleStartCategory(goal: UserPreferences["goal"]) {
+    try {
+      const exercises = await loadExercises();
+      const libCategory =
+        goal === "fat_loss" ? "Weight Loss & Cardio"
+          : goal === "strength" ? "Strength"
+            : goal === "stamina" || goal === "endurance" ? "Endurance & Core"
+              : goal === "martial_arts_basics"
+                ? prefs?.martialArtsStyle === "muay_thai" ? "Muay Thai" : "Boxing"
+                : "Basketball - Footwork";
+      const level = selectedLevel === "All" ? getInitialLevel() : selectedLevel;
+      const picked = buildSmartSession(exercises, { category: libCategory, level, skipWarmUp, skipCoolDown });
+      if (picked.length > 0) {
+        navigate(`/workout/library-${Date.now()}/session`, {
+          state: {
+            libraryExerciseIds: picked.map((e) => e.id),
+            libraryTitle: `${libCategory} • ${level}`,
+            librarySourceUrl: MASTER_EXERCISES_URL,
+          },
+        });
+        return;
+      }
+    } catch {
+      // Offline or unavailable library: fall back to the generated goal plan.
+    }
+    await handleCategorySelect(goal);
+  }
+
   const planStyleLabel =
     plan?.goal === "martial_arts_basics"
       ? martialArtsStyleLabel(plan.martialArtsStyle ?? prefs?.martialArtsStyle)
@@ -239,13 +274,33 @@ export function HomePage() {
         <div className="mb-3 flex items-center justify-between"><h3 className="font-headline text-lg font-700 text-ink">Categories</h3>
           <span className="text-xs text-ink-muted">Small-space friendly</span>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <LevelFilter value={selectedLevel} onChange={setSelectedLevel} />
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {[
+            { label: "Skip Warm Up", active: skipWarmUp, toggle: () => setSkipWarmUp((v) => !v) },
+            { label: "Skip Cool Down", active: skipCoolDown, toggle: () => setSkipCoolDown((v) => !v) },
+          ].map((pill) => (
+            <button
+              key={pill.label}
+              type="button"
+              aria-pressed={pill.active}
+              onClick={pill.toggle}
+              className={`min-h-[36px] rounded-full border px-3 text-xs font-semibold ${
+                pill.active ? "border-teal bg-teal-soft text-ink" : "border-border bg-white text-ink-muted"
+              }`}
+              data-testid={pill.label.toLowerCase().replace(/\s+/g, "-")}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3">
           {categories.map((item) => (
             <button
               key={item.name}
               type="button"
               className="surface-card block p-4 text-left transition-colors duration-150 hover:border-coral/40"
-              onClick={() => void handleCategorySelect(item.goal)}
+              onClick={() => void handleStartCategory(item.goal)}
             >
               <p className="font-headline text-base font-700 text-ink">{item.name}</p>
               <p className="mt-1 text-sm text-ink-muted">{item.desc}</p>

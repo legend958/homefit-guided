@@ -1,9 +1,10 @@
 // Workout PWA service worker - versioned offline-first cache.
-const CACHE_NAME = "workout-cache-v1";
+const CACHE_NAME = "workout-cache-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./workout_complete_vector_library_93/master_exercises.json",
   "./workouts.json", // optional future exercise data network-first
   "./icons/icon.svg",
   "./icons/icon-192.png",
@@ -132,7 +133,8 @@ self.addEventListener("fetch", (event) => {
   // Leave Vite dev-server modules/HMR to the network.
   if (/^\/(@|src\/|node_modules\/)/.test(url.pathname)) return;
 
-  if (/\.(?:css|js|json|svg|png|gif|jpg|jpeg|webp|ico|woff2?)$/i.test(url.pathname)) {
+  // Lazily cache visited ./vector_gifs/*.gif (and other local assets) without slowing initial load.
+  if (/\/vector_gifs\/[^/]+\.gif$/i.test(url.pathname) || /\.(?:css|js|json|svg|png|gif|jpg|jpeg|webp|ico|woff2?)$/i.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
   }
 });

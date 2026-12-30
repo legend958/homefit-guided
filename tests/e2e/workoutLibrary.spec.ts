@@ -47,6 +47,11 @@ test("active player loads ./master_exercises.json, filters by category/level, an
   );
 
   await page.getByTestId("library-mode-toggle").click();
+  // New users start on Easy; the All pill shows the full 93-exercise library.
+  await expect(page.getByTestId("library-count")).toContainText(
+    `${master.exercises.filter((ex: { level: string }) => ex.level === level).length} exercises`,
+  );
+  await page.getByTestId("level-filter").getByRole("button", { name: "All" }).click();
   await expect(page.getByTestId("library-count")).toContainText(`${master.exercises.length} exercises`);
 
   // Main demo + form reference both use the JSON gif_path from vector_gifs/.
@@ -58,7 +63,7 @@ test("active player loads ./master_exercises.json, filters by category/level, an
   await expect(page.getByTestId("library-exercise-gif")).toHaveCount(master.exercises.length);
 
   await page.getByLabel("Category").selectOption(category);
-  await page.getByLabel("Level").selectOption(level);
+  await page.getByTestId("level-filter").getByRole("button", { name: "Easy (Beginner)" }).click();
   const filtered = master.exercises.filter(
     (ex: { category: string; level: string }) => ex.category === category && ex.level === level,
   );
@@ -70,4 +75,42 @@ test("active player loads ./master_exercises.json, filters by category/level, an
   // Switching back restores the generated plan demo.
   await page.getByTestId("library-mode-toggle").click();
   await expect(page.getByTestId("exercise-animation")).toBeVisible();
+});
+
+test("home level pills, smart warm up/main/cool down session, GIF mirror and rest_sec", async ({ page }) => {
+  await startGeneratedSession(page);
+  const master = await (await page.request.get("/workout_complete_vector_library_93/master_exercises.json")).json();
+
+  await page.goto("/home");
+  const pills = page.getByTestId("level-filter");
+  await expect(pills.getByRole("button", { name: "Easy (Beginner)" })).toHaveAttribute("aria-pressed", "true");
+  await expect(pills.getByRole("button", { name: "All" })).toBeVisible();
+  await expect(pills.getByRole("button", { name: "Difficult (Expert)" })).toBeVisible();
+  await pills.getByRole("button", { name: "Moderate (Intermediate)" }).click();
+  expect(await page.evaluate(() => localStorage.getItem("workout_selected_level"))).toBe("Moderate");
+
+  // Starting a category builds 2 Warm Up + 6 Main + 2 Cool Down.
+  await page.getByRole("button", { name: /Strength/ }).first().click();
+  await expect(page).toHaveURL(/\/workout\/library-\d+\/session$/);
+  await expect(page.getByTestId("library-count")).toContainText("10 exercises");
+  await expect(page.getByTestId("library-exercise-gif")).toHaveCount(10);
+
+  const warmUp = master.exercises.find((e: { category: string; level: string }) => e.category === "Warm Up" && e.level === "Moderate");
+  const mainGif = page.getByTestId("active-workout-gif");
+  await expect(mainGif).toHaveAttribute("src", new RegExp(`/vector_gifs/${warmUp.id}\\.gif$`));
+  await expect(mainGif).toHaveAttribute("alt", warmUp.name);
+  await expect(page.getByTestId("mark-done-checkbox")).toBeVisible();
+  await expect(page.getByText(warmUp.form_cue).first()).toBeVisible();
+
+  // rest_sec drives the Rest Break countdown.
+  await page.getByTestId("mark-done-checkbox").click();
+  await expect(page.getByText("Rest break")).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Rest 00:/ })).toBeVisible();
+
+  // Skip Warm Up / Cool Down toggles trim the assembled session.
+  await page.goto("/home");
+  await page.getByTestId("skip-warm-up").click();
+  await page.getByTestId("skip-cool-down").click();
+  await page.getByRole("button", { name: /Strength/ }).first().click();
+  await expect(page.getByTestId("library-count")).toContainText("6 exercises");
 });

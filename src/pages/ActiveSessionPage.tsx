@@ -36,6 +36,8 @@ import {
   type MasterExerciseLibrary,
 } from "@/features/workoutLibrary/masterExercises";
 import { loadLibraryProgress, recordCompletedExercise, saveLibraryProgress } from "@/features/workoutLibrary/progressStore";
+import { getInitialLevel, type SelectedLevel } from "@/features/workoutLibrary/levelOptions";
+import { LevelFilter } from "@/features/workoutLibrary/LevelFilter";
 
 type LibraryNavState = {
   libraryExerciseIds?: string[];
@@ -60,7 +62,7 @@ export function ActiveSessionPage() {
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [libraryError, setLibraryError] = useState<string | null>(null);
   const [category, setCategory] = useState("ALL");
-  const [level, setLevel] = useState("ALL");
+  const [level, setLevel] = useState<SelectedLevel>(getInitialLevel);
   const [customIds, setCustomIds] = useState<string[] | null>(libraryNav?.libraryExerciseIds ?? null);
   const [customTitle, setCustomTitle] = useState<string | null>(libraryNav?.libraryTitle ?? null);
 
@@ -83,11 +85,11 @@ export function ActiveSessionPage() {
       const byId = new Map(library.exercises.map((ex) => [ex.id, ex]));
       return customIds.map((id) => byId.get(id)).filter((ex): ex is NonNullable<typeof ex> => Boolean(ex));
     }
-    return filterMasterExercises(library.exercises, { category, level });
+    return filterMasterExercises(library.exercises, { category, level: level === "All" ? "ALL" : level });
   }, [library, category, level, customIds]);
 
   const libraryPlanTitle = customTitle
-    ?? `${category === "ALL" ? "All categories" : category} • ${level === "ALL" ? "All levels" : level}`;
+    ?? `${category === "ALL" ? "All categories" : category} • ${level === "All" ? "All levels" : level}`;
   const libraryPlan = useMemo(
     () => (library ? toLibraryPlan(filteredLibraryExercises, library.sourceUrl, libraryPlanTitle) : null),
     [library, filteredLibraryExercises, libraryPlanTitle],
@@ -323,32 +325,25 @@ export function ActiveSessionPage() {
             {libraryLoading ? "Loading library..." : libraryMode ? "Use My Workout Plan" : "Use Workout Library"}
           </button>
           {libraryMode && library ? (
-            <div className="flex flex-1 flex-wrap items-center gap-2">
-              <label className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium text-ink-muted">
-                <span>Category</span>
-                <select
-                  aria-label="Category"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="min-h-[40px] min-w-0 flex-1 rounded-md border border-border bg-white px-2 text-xs text-ink"
-                >
-                  <option value="ALL">All categories</option>
-                  {library.categories.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </label>
-              <label className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                <span>Level</span>
-                <select
-                  aria-label="Level"
-                  value={level}
-                  onChange={(e) => setLevel(e.target.value)}
-                  className="min-h-[40px] rounded-md border border-border bg-white px-2 text-xs text-ink"
-                >
-                  <option value="ALL">All levels</option>
-                  {library.levels.map((l) => <option key={l} value={l}>{l}</option>)}
-                </select>
-              </label>
-            </div>
+            <>
+              <div className="flex flex-1 flex-wrap items-center gap-2">
+                <label className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium text-ink-muted">
+                  <span>Category</span>
+                  <select
+                    aria-label="Category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="min-h-[40px] min-w-0 flex-1 rounded-md border border-border bg-white px-2 text-xs text-ink"
+                  >
+                    <option value="ALL">All categories</option>
+                    {library.categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </label>
+              </div>
+              <div className="mt-2 w-full">
+                <LevelFilter value={level} onChange={setLevel} />
+              </div>
+            </>
           ) : null}
         </div>
         {libraryError ? <p className="mt-2 text-xs text-coral-dark" role="alert">{libraryError}</p> : null}
@@ -405,7 +400,7 @@ export function ActiveSessionPage() {
           {libraryMode ? (
             <img
               src={artExercise.visual.src}
-              alt={`${artExercise.name} animated demonstration`}
+              alt={artExercise.name}
               className="mx-auto block aspect-square w-full rounded-lg border border-border bg-[#FFF7F5] object-contain"
               data-testid="active-workout-gif"
             />
@@ -443,6 +438,19 @@ export function ActiveSessionPage() {
               </p>
             </div>
           </div>
+
+          {libraryMode && !isRest ? (
+            <label className="mt-3 flex items-center gap-2 text-sm font-medium text-ink">
+              <input
+                type="checkbox"
+                data-testid="mark-done-checkbox"
+                checked={state.exerciseStatuses[state.currentExerciseIndex] === "completed"}
+                onChange={() => handleMarkDone()}
+                className="h-5 w-5 accent-coral"
+              />
+              Mark Exercise Done
+            </label>
+          ) : null}
 
           <div className="mt-4 grid w-full grid-cols-2 gap-3">
             {isPaused ? (

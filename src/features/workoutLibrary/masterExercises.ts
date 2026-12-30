@@ -1,12 +1,7 @@
 import type { PlanExercise, WorkoutPlan } from "@/domain/types";
+import { loadExerciseData, MASTER_EXERCISES_URL } from "./data.js";
 
-// Exercise data lives only in ./master_exercises.json next to its vector_gifs/ folder.
-// Nothing below hardcodes or duplicates exercise records.
-const LIBRARY_BASE = new URL(
-  "workout_complete_vector_library_93/",
-  new URL(import.meta.env.BASE_URL || "./", typeof window === "undefined" ? "http://localhost/" : window.location.origin),
-).href;
-export const MASTER_EXERCISES_URL = new URL("./master_exercises.json", LIBRARY_BASE).href;
+export { MASTER_EXERCISES_URL };
 
 export interface MasterExercise {
   id: string;
@@ -57,21 +52,8 @@ export async function loadMasterExerciseLibrary(
   fetcher: typeof fetch = fetch,
   sourceUrl: string = MASTER_EXERCISES_URL,
 ): Promise<MasterExerciseLibrary> {
-  const response = await fetcher(sourceUrl);
-  if (!response.ok) throw new Error(`Could not load master_exercises.json (${response.status}).`);
-  const data = (await response.json()) as Record<string, unknown>;
-  if (!Array.isArray(data?.exercises)) throw new Error("master_exercises.json is missing an exercises array.");
-
-  const exercises = data.exercises.filter(isMasterExercise);
-  const categories = Array.isArray(data.categories)
-    ? data.categories.filter((c): c is string => typeof c === "string")
-    : [...new Set(exercises.map((e) => e.category))];
-  const tiers = data.difficulty_tiers && typeof data.difficulty_tiers === "object"
-    ? Object.keys(data.difficulty_tiers as Record<string, unknown>)
-    : [];
-  const levels = tiers.length > 0 ? tiers : [...new Set(exercises.map((e) => e.level))];
-
-  return { sourceUrl, exercises, categories, levels };
+  const data = await loadExerciseData(fetcher, sourceUrl);
+  return { ...data, exercises: data.exercises.filter(isMasterExercise) };
 }
 
 export function filterMasterExercises(exercises: MasterExercise[], filter: ExerciseFilter): MasterExercise[] {
