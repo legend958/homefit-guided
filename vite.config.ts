@@ -14,6 +14,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      watch: {
+        ignored: ["**/public/workout_complete_vector_library_93/**"],
+      },
       proxy: {
         "/api/groq": {
           target: "https://api.groq.com",

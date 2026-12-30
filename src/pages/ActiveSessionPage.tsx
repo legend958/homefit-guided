@@ -27,6 +27,13 @@ import {
   saveActiveSessionSnapshot,
 } from "@/services/storage/sessionStorage";
 import { normalizeSessionStateAfterRestore } from "@/features/session/sessionRestore";
+import {
+  filterMasterExercises,
+  loadMasterExerciseLibrary,
+  resolveGifUrl,
+  toLibraryPlan,
+  type MasterExerciseLibrary,
+} from "@/features/workoutLibrary/masterExercises";
 
 export function ActiveSessionPage() {
   const { planId = "" } = useParams();
@@ -36,6 +43,35 @@ export function ActiveSessionPage() {
   const [state, dispatch] = useReducer(sessionReducer, initialSessionState);
   const [tickNow, setTickNow] = useState(Date.now());
   const [restored, setRestored] = useState(false);
+
+  // Optional library mode: exercises come straight from ./master_exercises.json.
+  const [library, setLibrary] = useState<MasterExerciseLibrary | null>(null);
+  const [libraryMode, setLibraryMode] = useState(false);
+  const [libraryLoading, setLibraryLoading] = useState(false);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
+  const [category, setCategory] = useState("ALL");
+  const [level, setLevel] = useState("ALL");
+
+  const filteredLibraryExercises = useMemo(
+    () => (library ? filterMasterExercises(library.exercises, { category, level }) : []),
+    [library, category, level],
+  );
+  const libraryPlan = useMemo(
+    () =>
+      library
+        ? toLibraryPlan(
+            filteredLibraryExercises,
+            library.sourceUrl,
+            `${category === "ALL" ? "All categories" : category} • ${level === "ALL" ? "All levels" : level}`,
+          )
+        : null,
+    [library, filteredLibraryExercises, category, level],
+  );
+
+  useEffect(() => {
+    if (!libraryMode || !libraryPlan) return;
+    dispatch({ type: "START_SESSION", plan: libraryPlan, nowMs: Date.now() });
+  }, [libraryMode, libraryPlan]);
 
   useEffect(() => {
     let mounted = true;
@@ -53,7 +89,7 @@ export function ActiveSessionPage() {
 
   // Restore active snapshot (refresh recovery) before starting a new session.
   useEffect(() => {
-    if (!plan || restored) return;
+    if (libraryMode || !plan || restored) return;
     let mounted = true;
     void (async () => {
       let snapshot = await getActiveSessionSnapshot();
@@ -83,13 +119,13 @@ export function ActiveSessionPage() {
     return () => {
       mounted = false;
     };
-  }, [plan, restored]);
+  }, [libraryMode, plan, restored]);
 
   useEffect(() => {
-    if (!plan || !restored) return;
+    if (libraryMode || !plan || !restored) return;
     if (state.status !== "idle") return;
     dispatch({ type: "START_SESSION", plan, nowMs: Date.now() });
-  }, [plan, restored, state.status]);
+  }, [libraryMode, plan, restored, state.status]);
 
   useSessionTimer(state, dispatch);
   useWakeLock(Boolean(plan) && state.status !== "idle" && state.status !== "completed");
@@ -110,7 +146,7 @@ export function ActiveSessionPage() {
 
   // Persist active session snapshot on key transitions/changes.
   useEffect(() => {
-    if (!plan) return;
+    if (libraryMode || !plan) return;
     if (state.status === "idle") return;
     if (state.status === "completed") {
       void clearActiveSessionSnapshot();
@@ -125,11 +161,11 @@ export function ActiveSessionPage() {
       state,
     });
     saveActiveSession({ planId: plan.id, savedAtMs: Date.now(), state });
-  }, [plan, state]);
+  }, [libraryMode, plan, state]);
 
   // Best-effort save on tab hide / unload.
   useEffect(() => {
-    if (!plan) return;
+    if (libraryMode || !plan) return;
     const save = () => {
       if (state.status === "idle" || state.status === "completed") return;
       void saveActiveSessionSnapshot({ version: 1, savedAtMs: Date.now(), planId: plan.id, plan, state });
@@ -142,16 +178,18 @@ export function ActiveSessionPage() {
       window.removeEventListener("beforeunload", save);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [plan, state]);
+  }, [libraryMode, plan, state]);
 
   useEffect(() => {
-    if (state.status === "completed" && plan) {
-      void clearActiveSessionSnapshot();
-      navigate(`/workout/${plan.id}/complete`, { replace: true, state: { planId: plan.id, sessionState: state } });
-    }
-  }, [state.status, state, plan, navigate]);
+    if (libraryMode || state.status !== "completed" || !plan) return;
+    void clearActiveSessionSnapshot();
+    navigate(`/workout/${plan.id}/complete`, { replace: true, state: { planId: plan.id, sessionState: state } });
+  }, [libraryMode, state.status, state, plan, navigate]);
 
-  const currentExercise = getCurrentExercise(state);
+  const activePlan = libraryMode ? (libraryPlan ?? plan) : plan;
+  const currentExercise = libraryMode
+    ? (activePlan?.exercises[state.currentExerciseIndex] ?? null)
+    : getCurrentExercise(state);
   const progress = getProgressPercent(state);
   const completedCount = getCompletedCount(state);
   const phaseRemainingSeconds = getPhaseRemainingSeconds(state, tickNow);
@@ -163,11 +201,32 @@ export function ActiveSessionPage() {
   const isRest = state.status === "rest_active" || (state.status === "paused" && state.pausedFrom === "rest_active");
   const isWork = state.status === "work_active" || (state.status === "paused" && state.pausedFrom === "work_active");
 
+  async function toggleLibraryMode() {
+    setLibraryError(null);
+    if (libraryMode) {
+      setLibraryMode(false);
+      if (plan) dispatch({ type: "START_SESSION", plan, nowMs: Date.now() });
+      return;
+    }
+    if (!library) {
+      setLibraryLoading(true);
+      try {
+        setLibrary(await loadMasterExerciseLibrary());
+      } catch (e) {
+        setLibraryError(e instanceof Error ? e.message : "Could not load workout library.");
+        return;
+      } finally {
+        setLibraryLoading(false);
+      }
+    }
+    setLibraryMode(true);
+  }
+
   if (loading) {
     return <main className="page-wrap"><PageHeader eyebrow="Workout Session" title="Loading session..." subtitle="Preparing your guided workout." /></main>;
   }
 
-  if (!plan || !currentExercise) {
+  if (!plan || !activePlan || !currentExercise) {
     return (
       <main className="page-wrap">
         <PageHeader eyebrow="Workout Session" title="Plan not found" subtitle="Build a plan first, then start a session." />
@@ -176,9 +235,9 @@ export function ActiveSessionPage() {
     );
   }
 
-  const totalExercises = plan.exercises.length;
+  const totalExercises = activePlan.exercises.length;
   const currentNumber = state.currentExerciseIndex + 1;
-  const nextExercise = plan.exercises[state.currentExerciseIndex + 1] ?? null;
+  const nextExercise = activePlan.exercises[state.currentExerciseIndex + 1] ?? null;
   const canGoPrev = state.currentExerciseIndex > 0;
   const timerLabel = state.phaseEndsAtMs ? formatSeconds(phaseRemainingSeconds) : "Done when ready";
   const timerSublabel = isRest ? "Rest" : currentExercise.workType === "timed" ? "Work" : "Reps";
@@ -188,9 +247,9 @@ export function ActiveSessionPage() {
     name: artExercise.name,
     bodyArea: artExercise.bodyArea,
     cues: artExercise.cues,
-    goal: plan.goal,
-    martialArtsStyle: plan.martialArtsStyle,
-    basketballStyle: plan.basketballStyle,
+    goal: activePlan.goal,
+    martialArtsStyle: activePlan.martialArtsStyle,
+    basketballStyle: activePlan.basketballStyle,
   };
   const artMedia = resolveExerciseMedia(artMediaInput);
   const currentMedia = resolveExerciseMedia({
@@ -198,20 +257,72 @@ export function ActiveSessionPage() {
     name: currentExercise.name,
     bodyArea: currentExercise.bodyArea,
     cues: currentExercise.cues,
-    goal: plan.goal,
-    martialArtsStyle: plan.martialArtsStyle,
-    basketballStyle: plan.basketballStyle,
+    goal: activePlan.goal,
+    martialArtsStyle: activePlan.martialArtsStyle,
+    basketballStyle: activePlan.basketballStyle,
   });
+  const artFocusCue = libraryMode ? (artExercise.cues[0] ?? "") : artMedia.focusCue;
+  const currentFocusCue = libraryMode ? (currentExercise.cues[0] ?? "") : currentMedia.focusCue;
 
   return (
     <main className="page-wrap pb-6">
       <div className="mb-4 flex items-center justify-between gap-3">
         <Link to={`/workout/${plan.id}`} className="btn-secondary min-h-[48px] px-4 py-2 text-sm">Back</Link>
         <div className="text-right">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-coral-dark">{goalDisplayLabel(plan.goal, plan.martialArtsStyle, plan.basketballStyle)}</p>
-          <p className="text-xs text-ink-muted">{plan.title}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-coral-dark">
+            {libraryMode ? activePlan.title : goalDisplayLabel(plan.goal, plan.martialArtsStyle, plan.basketballStyle)}
+          </p>
+          <p className="text-xs text-ink-muted">{libraryMode ? "Vector GIF database" : plan.title}</p>
         </div>
       </div>
+
+      <Card className="p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void toggleLibraryMode()}
+            aria-pressed={libraryMode}
+            className="btn-secondary min-h-[44px] px-3 py-2 text-sm"
+            data-testid="library-mode-toggle"
+          >
+            {libraryLoading ? "Loading library..." : libraryMode ? "Use My Workout Plan" : "Use Workout Library"}
+          </button>
+          {libraryMode && library ? (
+            <div className="flex flex-1 flex-wrap items-center gap-2">
+              <label className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium text-ink-muted">
+                <span>Category</span>
+                <select
+                  aria-label="Category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="min-h-[40px] min-w-0 flex-1 rounded-md border border-border bg-white px-2 text-xs text-ink"
+                >
+                  <option value="ALL">All categories</option>
+                  {library.categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </label>
+              <label className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                <span>Level</span>
+                <select
+                  aria-label="Level"
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value)}
+                  className="min-h-[40px] rounded-md border border-border bg-white px-2 text-xs text-ink"
+                >
+                  <option value="ALL">All levels</option>
+                  {library.levels.map((l) => <option key={l} value={l}>{l}</option>)}
+                </select>
+              </label>
+            </div>
+          ) : null}
+        </div>
+        {libraryError ? <p className="mt-2 text-xs text-coral-dark" role="alert">{libraryError}</p> : null}
+        {libraryMode && library ? (
+          <p className="mt-2 text-xs text-ink-muted" data-testid="library-count">
+            {filteredLibraryExercises.length} exercises from ./master_exercises.json
+          </p>
+        ) : null}
+      </Card>
 
       <Card className="p-4">
         <div className="flex items-start justify-between gap-3">
@@ -236,6 +347,16 @@ export function ActiveSessionPage() {
         </div>
       </Card>
 
+      {libraryMode && state.status === "completed" ? (
+        <Card className="mt-4 p-4">
+          <p className="font-headline text-lg font-700 text-ink">Library workout complete!</p>
+          <p className="mt-1 text-sm text-ink-muted">{completedCount}/{totalExercises} exercises completed.</p>
+          <Button className="mt-3" onClick={() => {
+            if (libraryPlan) dispatch({ type: "START_SESSION", plan: libraryPlan, nowMs: Date.now() });
+          }}>Restart workout</Button>
+        </Card>
+      ) : null}
+
       <div className="mt-4 grid gap-5">
         <Card className="p-4">
           <p className={`mb-2 text-xs font-semibold uppercase tracking-[0.08em] ${isRest ? "text-teal-dark" : "text-coral-dark"}`}>
@@ -246,11 +367,20 @@ export function ActiveSessionPage() {
               : `Movement demo • Exercise ${currentNumber}`}
           </p>
 
-          <ExerciseAnimation
-            exercise={artMediaInput}
-            playing={!isPaused}
-            className="mx-auto w-full"
-          />
+          {libraryMode ? (
+            <img
+              src={artExercise.visual.src}
+              alt={`${artExercise.name} animated demonstration`}
+              className="mx-auto block aspect-square w-full rounded-lg border border-border bg-[#FFF7F5] object-contain"
+              data-testid="active-workout-gif"
+            />
+          ) : (
+            <ExerciseAnimation
+              exercise={artMediaInput}
+              playing={!isPaused}
+              className="mx-auto w-full"
+            />
+          )}
 
           <div className="mt-4 flex items-center gap-4">
             <div className="shrink-0">
@@ -274,7 +404,7 @@ export function ActiveSessionPage() {
                       : "Complete the reps at a comfortable pace, then mark done."}
               </p>
               <p className="mt-2 rounded-md bg-teal-soft px-2.5 py-2 text-xs font-medium leading-4 text-teal-dark">
-                {artMedia.focusCue}
+                {artFocusCue}
               </p>
             </div>
           </div>
@@ -298,6 +428,33 @@ export function ActiveSessionPage() {
               +15s Rest
             </button>
           ) : null}
+
+          {libraryMode && library && filteredLibraryExercises.length > 0 ? (
+            <div className="mt-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-coral-dark">Filtered exercises</p>
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {filteredLibraryExercises.map((ex, index) => (
+                  <div
+                    key={ex.id}
+                    className={`w-24 shrink-0 rounded-md border p-1 ${index === state.currentExerciseIndex ? "border-coral bg-[#FFF7F5]" : "border-border bg-white"}`}
+                  >
+                    <img
+                      src={resolveGifUrl(ex.gif_path, library.sourceUrl)}
+                      alt={ex.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-square w-full rounded object-contain"
+                      data-testid="library-exercise-gif"
+                    />
+                    <p className="mt-1 truncate text-[11px] font-medium text-ink" title={ex.name}>
+                      {index + 1}. {ex.name}
+                    </p>
+                    <p className="text-[10px] text-ink-muted">{ex.level}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </Card>
 
         {!isRest ? (
@@ -307,19 +464,28 @@ export function ActiveSessionPage() {
               <span className="chip">{currentExercise.workType === "timed" ? `Work ${currentExercise.workSeconds}s` : `${currentExercise.reps} reps`}</span>
             </div>
             <div className="mt-3 flex items-center gap-3 rounded-md border border-border bg-[#FFF7F5] p-2">
-              <ExerciseGifThumbnail
-                exercise={{
-                  exerciseId: currentExercise.exerciseId,
-                  name: currentExercise.name,
-                  bodyArea: currentExercise.bodyArea,
-                  cues: currentExercise.cues,
-                }}
-                eager
-                className="h-24 w-32 shrink-0 rounded bg-[#FFF7F5] object-contain"
-              />
+              {libraryMode ? (
+                <img
+                  src={currentExercise.visual.src}
+                  alt={`${currentExercise.name} animated demonstration`}
+                  className="h-24 w-24 shrink-0 rounded bg-[#FFF7F5] object-contain"
+                  data-testid="library-form-gif"
+                />
+              ) : (
+                <ExerciseGifThumbnail
+                  exercise={{
+                    exerciseId: currentExercise.exerciseId,
+                    name: currentExercise.name,
+                    bodyArea: currentExercise.bodyArea,
+                    cues: currentExercise.cues,
+                  }}
+                  eager
+                  className="h-24 w-32 shrink-0 rounded bg-[#FFF7F5] object-contain"
+                />
+              )}
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wide text-coral-dark">Looping GIF reference</p>
-                <p className="mt-1 text-xs leading-5 text-ink">{currentMedia.focusCue}</p>
+                <p className="mt-1 text-xs leading-5 text-ink">{currentFocusCue}</p>
               </div>
             </div>
             <ul className="mt-4 space-y-2">
@@ -330,14 +496,18 @@ export function ActiveSessionPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-4 rounded-md bg-amber-50 px-3 py-3 text-sm text-amber-900">
-              <p className="font-semibold">Common mistake</p>
-              <p className="mt-1">{currentExercise.commonMistake}</p>
-            </div>
-            <div className="mt-3 rounded-md bg-teal-soft px-3 py-3 text-sm text-teal-dark">
-              <p className="font-semibold">Make it easier</p>
-              <p className="mt-1">{currentExercise.modifications[0]}</p>
-            </div>
+            {currentExercise.commonMistake ? (
+              <div className="mt-4 rounded-md bg-amber-50 px-3 py-3 text-sm text-amber-900">
+                <p className="font-semibold">Common mistake</p>
+                <p className="mt-1">{currentExercise.commonMistake}</p>
+              </div>
+            ) : null}
+            {currentExercise.modifications[0] ? (
+              <div className="mt-3 rounded-md bg-teal-soft px-3 py-3 text-sm text-teal-dark">
+                <p className="font-semibold">Make it easier</p>
+                <p className="mt-1">{currentExercise.modifications[0]}</p>
+              </div>
+            ) : null}
           </Card>
         ) : (
           <Card className="p-4">
