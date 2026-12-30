@@ -44,6 +44,14 @@ describe("reportSelectors", () => {
     expect(calculateStreakDays(records, new Date("2026-12-31T12:00:00.000Z"))).toBe(0);
   });
 
+  it("includes unified library active days in streak and weekly dots", () => {
+    const ref = new Date("2026-12-29T12:00:00.000Z");
+    const summary = getWeeklyReportSummary([], ref, ["2026-12-28", "2026-12-29"]);
+    expect(summary.streakDays).toBe(2);
+    expect(summary.activeDaysCount).toBe(2);
+    expect(summary.weekDays.filter((d) => d.isActive).map((d) => d.dateKey)).toEqual(["2026-12-28", "2026-12-29"]);
+  });
+
   it("builds weekly summary with totals and recent sessions", () => {
     const records = [
       makeRecord({ id: "r1", durationMinutes: 15, completedAt: "2026-12-28T10:15:00.000Z", startedAt: "2026-12-28T10:00:00.000Z" }),

@@ -58,13 +58,7 @@ export function getActiveDayKeys(records: SessionRecord[], referenceDate = new D
   return keys;
 }
 
-export function calculateStreakDays(records: SessionRecord[], referenceDate = new Date()): number {
-  const completed = getCompletedSessionRecords(records);
-  const active = new Set<string>();
-  for (const r of completed) {
-    const key = sessionDateKey(r);
-    if (key) active.add(key);
-  }
+export function calculateStreakFromDayKeys(active: Set<string>, referenceDate = new Date()): number {
   if (active.size === 0) return 0;
 
   let cursor = new Date(referenceDate);
@@ -89,8 +83,26 @@ export function calculateStreakDays(records: SessionRecord[], referenceDate = ne
   return streak;
 }
 
-export function getWeeklyConsistency(records: SessionRecord[], referenceDate = new Date(), targetDays = 7) {
+export function calculateStreakDays(records: SessionRecord[], referenceDate = new Date(), extraActiveDayKeys: Iterable<string> = []): number {
+  const active = new Set<string>(extraActiveDayKeys);
+  for (const r of getCompletedSessionRecords(records)) {
+    const key = sessionDateKey(r);
+    if (key) active.add(key);
+  }
+  return calculateStreakFromDayKeys(active, referenceDate);
+}
+
+export function getWeeklyConsistency(
+  records: SessionRecord[],
+  referenceDate = new Date(),
+  targetDays = 7,
+  extraActiveDayKeys: Iterable<string> = [],
+) {
+  const weekKeys = new Set(getWeekDateKeys(referenceDate));
   const active = getActiveDayKeys(records, referenceDate);
+  for (const key of extraActiveDayKeys) {
+    if (weekKeys.has(key)) active.add(key);
+  }
   const activeDaysCount = active.size;
   const activeDaysTarget = Math.max(1, targetDays);
   return {
@@ -104,18 +116,25 @@ export function getRecentCompletedSessions(records: SessionRecord[], limit = 7):
   return getCompletedSessionRecords(records).slice(0, limit);
 }
 
-export function getWeeklyReportSummary(records: SessionRecord[], referenceDate = new Date()): WeeklyReportSummary {
+export function getWeeklyReportSummary(
+  records: SessionRecord[],
+  referenceDate = new Date(),
+  extraActiveDayKeys: Iterable<string> = [],
+): WeeklyReportSummary {
   const weekKeys = getWeekDateKeys(referenceDate);
   const weekStart = parseDateKey(weekKeys[0]);
   const weekEnd = parseDateKey(weekKeys[6]);
   const completed = getCompletedSessionRecords(records);
   const activeKeys = getActiveDayKeys(records, referenceDate);
+  for (const key of extraActiveDayKeys) {
+    if (key >= weekKeys[0] && key <= weekKeys[6]) activeKeys.add(key);
+  }
   const inWeek = completed.filter((r) => {
     const key = sessionDateKey(r);
     return key ? activeKeys.has(key) || (key >= weekKeys[0] && key <= weekKeys[6]) : false;
   });
   const totalMinutes = inWeek.reduce((sum, r) => sum + (r.durationMinutes || 0), 0);
-  const consistency = getWeeklyConsistency(records, referenceDate, 7);
+  const consistency = getWeeklyConsistency(records, referenceDate, 7, extraActiveDayKeys);
   const todayKey = formatDateKey(referenceDate);
 
   return {
@@ -127,7 +146,7 @@ export function getWeeklyReportSummary(records: SessionRecord[], referenceDate =
     activeDaysCount: consistency.activeDaysCount,
     activeDaysTarget: consistency.activeDaysTarget,
     consistencyPercent: consistency.consistencyPercent,
-    streakDays: calculateStreakDays(records, referenceDate),
+    streakDays: calculateStreakDays(records, referenceDate, extraActiveDayKeys),
     weekDays: weekKeys.map((dateKey) => {
       const d = parseDateKey(dateKey);
       return {

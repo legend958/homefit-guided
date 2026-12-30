@@ -6,6 +6,7 @@ import { getOrCreateTodayPlan, type PlanResult } from "@/features/plan/planServi
 import { getUserPreferences, saveUserPreferences } from "@/services/storage/preferencesStorage";
 import { getActiveSessionSnapshot, getCompletedSessions } from "@/services/storage/sessionStorage";
 import { getWeeklyReportSummary } from "@/features/reports/reportSelectors";
+import { getUnifiedActiveDayKeys } from "@/features/workoutLibrary/activity";
 import type { BasketballStyle, MartialArtsStyle, UserPreferences, WorkoutPlan } from "@/domain/types";
 import { goalDisplayLabel, goalLabel, martialArtsStyleLabel } from "@/utils/labels";
 
@@ -34,7 +35,7 @@ export function HomePage() {
       }
       setPrefs(p);
       try {
-        const [result, sessions, snapshot] = await Promise.all([
+        const [result, sessions, activeDayKeys, snapshot] = await Promise.all([
           getOrCreateTodayPlan({
             goal: p.goal,
             durationMinutes: p.durationMinutes,
@@ -42,11 +43,12 @@ export function HomePage() {
             basketballStyle: p.basketballStyle,
           }),
           getCompletedSessions(),
+          getUnifiedActiveDayKeys(),
           getActiveSessionSnapshot().catch(() => null),
         ]);
         if (!mounted) return;
         setPlan(result.plan);
-        setWeekly(getWeeklyReportSummary(sessions, new Date()));
+        setWeekly(getWeeklyReportSummary(sessions, new Date(), activeDayKeys));
         if (snapshot && snapshot.state.status !== "idle" && snapshot.state.status !== "completed") {
           setResumablePlanId(snapshot.planId);
         }
@@ -54,8 +56,11 @@ export function HomePage() {
       } catch (e) {
         if (!mounted) return;
         setNotice(e instanceof Error ? e.message : "Could not load today's plan.");
-        const sessions = await getCompletedSessions().catch(() => []);
-        if (mounted) setWeekly(getWeeklyReportSummary(sessions, new Date()));
+        const [sessions, activeDayKeys] = await Promise.all([
+          getCompletedSessions().catch(() => []),
+          getUnifiedActiveDayKeys(),
+        ]);
+        if (mounted) setWeekly(getWeeklyReportSummary(sessions, new Date(), activeDayKeys));
       } finally {
         if (mounted) setLoading(false);
       }

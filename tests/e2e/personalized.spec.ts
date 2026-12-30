@@ -67,4 +67,8 @@ test("personalized exercises, completion rings, body chart, goals, recommendatio
   await page.goto("/personalized");
   await expect(page.getByTestId("streak-days")).toContainText("1 day");
   await expect(page.getByTestId("personalized-exercise").filter({ hasText: first.name }).getByTestId("exercise-ring")).toHaveAttribute("data-percent", "100");
+
+  // The streak is consistent on the Reports page too.
+  await page.goto("/reports");
+  await expect(page.getByTestId("reports-streak")).toHaveText("1");
 });

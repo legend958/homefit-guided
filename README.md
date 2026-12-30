@@ -66,8 +66,21 @@ E2E tests intercept `/api/groq/**` with deterministic responses, so they do **no
 - `hfg:generatedPlanCache` — cached generated plans by request key
 - `hfg:activeSessionSnapshot` — in-progress session for refresh recovery
 - `hfg:completedSessions` — completed session records for weekly reports
+- `hfg:libraryProgress` — personalized exercise IDs, completed library exercises, goals, and active days
 
-Persistence uses IndexedDB (`homefit-guided` DB, `kv` store) with `localStorage` fallback.
+Persistence uses IndexedDB (`homefit-guided` DB, `kv` store) with `localStorage` fallback for plans/sessions; library progress uses `localStorage`.
+
+## JSON exercise library & personal progress
+
+- `public/workout_complete_vector_library_93/master_exercises.json` is the single runtime source for 93 exercises (15 categories, Easy/Moderate/Difficult levels, `gif_path`), with matching looping GIFs in `vector_gifs/`. Exercise data is never duplicated in JS: the app fetches the JSON, derives filter options from `categories` / `difficulty_tiers`, and resolves `gif_path` relative to the JSON URL.
+- **Active Session → Use Workout Library** toggles the player to JSON-driven mode with Category and Level filters, rendering each exercise's `gif_path` in the main demo, form-cues reference, and filtered exercise strip. Marking an exercise done records it in `hfg:libraryProgress`.
+- **`/personalized` (My Workouts)** provides:
+  - A Personalized Exercises list: add/remove any library exercise; each exercise and all 15 categories show SVG completion rings. Adding an exercise to Personalized also contributes to its category ring (with a `★` count), its body-chart zones, and the unified daily streak.
+  - A body impact chart shaded from performed and personalized exercise categories/tags.
+  - Settable goals with completion rings and an always-available "Recommended for you right now" workout built from personalized picks and the least-complete category.
+  - An open-ended "Ask for a Workout" prompt that sends the user's request plus the JSON library catalog to Groq and returns library exercise IDs and rationale; offline/without a key it falls back to a local recommender.
+  - A daily streak and 7-day dots shared with Home and Reports (combining library completions, generated session history, and legacy workout history).
+- The service worker dynamically precaches built JS chunks and caches `.json`/`.gif` library files on first fetch; library GIFs (~8.8 MB) are intentionally runtime-cached rather than precached.
 
 ## Exercise & workout visual art
 
@@ -106,3 +119,4 @@ Environment variables: `GROQ_API_KEY` (required for AI-generated plans; the app 
 4. Lock screen or background the tab for ~30s during a timed exercise and confirm remaining time is accurate on return.
 5. Refresh mid-session and confirm active session state restores safely.
 6. Complete a workout, rate effort optionally, and confirm Reports weekly consistency and recent history update.
+7. Open **My Workouts** (`/personalized`): add an exercise to Personalized, confirm its category ring, body chart, and streak update, set a goal, ask for a workout, start it, and verify the same streak appears on Reports.

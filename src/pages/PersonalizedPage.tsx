@@ -24,15 +24,14 @@ import {
   type LibraryProgress,
 } from "@/features/workoutLibrary/progressStore";
 import { recommendWorkoutFromLibrary, type LibraryRecommendation } from "@/features/workoutLibrary/recommendWorkout";
-import { getCompletedSessions } from "@/services/storage/sessionStorage";
-import { getWorkoutHistory } from "@/utils/storage.js";
+import { getUnifiedActiveDayKeys } from "@/features/workoutLibrary/activity";
 
 export function PersonalizedPage() {
   const navigate = useNavigate();
   const [library, setLibrary] = useState<MasterExerciseLibrary | null>(null);
   const [libError, setLibError] = useState<string | null>(null);
   const [progress, setProgress] = useState<LibraryProgress>(emptyProgress);
-  const [sessionDays, setSessionDays] = useState<string[]>([]);
+  const [extraActiveDays, setExtraActiveDays] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [search, setSearch] = useState("");
   const [goalTitle, setGoalTitle] = useState("");
@@ -45,19 +44,9 @@ export function PersonalizedPage() {
   useEffect(() => {
     let mounted = true;
     setProgress(loadLibraryProgress());
-    void (async () => {
-      const sessions = await getCompletedSessions();
-      const days = new Set<string>();
-      for (const s of sessions) {
-        const d = new Date(s.completedAt ?? s.startedAt);
-        if (!Number.isNaN(d.getTime())) days.add(formatLocalDay(d));
-      }
-      for (const entry of getWorkoutHistory()) {
-        const d = new Date(entry.date);
-        if (!Number.isNaN(d.getTime())) days.add(formatLocalDay(d));
-      }
-      if (mounted) setSessionDays([...days]);
-    })();
+    void getUnifiedActiveDayKeys().then((keys) => {
+      if (mounted) setExtraActiveDays([...keys]);
+    });
     void loadMasterExerciseLibrary()
       .then((data) => { if (mounted) setLibrary(data); })
       .catch((e) => { if (mounted) setLibError(e instanceof Error ? e.message : "Could not load the exercise library."); });
@@ -81,8 +70,8 @@ export function PersonalizedPage() {
   );
   const bodyImpacts = useMemo(() => getBodyZoneImpacts(progress, exercises), [progress, exercises]);
   const mergedProgress = useMemo(
-    () => ({ ...progress, activeDays: [...new Set([...progress.activeDays, ...sessionDays])].sort() }),
-    [progress, sessionDays],
+    () => ({ ...progress, activeDays: [...new Set([...progress.activeDays, ...extraActiveDays])].sort() }),
+    [progress, extraActiveDays],
   );
   const goals = useMemo(() => getGoalProgress(mergedProgress), [mergedProgress]);
   const streak = useMemo(() => getStreakDays(mergedProgress.activeDays), [mergedProgress.activeDays]);

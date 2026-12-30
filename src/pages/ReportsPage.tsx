@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Card, PageHeader } from "@/components/ui";
 import { getCompletedSessions } from "@/services/storage/sessionStorage";
 import { getWeeklyReportSummary } from "@/features/reports/reportSelectors";
+import { getUnifiedActiveDayKeys } from "@/features/workoutLibrary/activity";
 import { formatSessionDate } from "@/utils/date";
 import { goalDisplayLabel } from "@/utils/labels";
 
@@ -16,9 +17,12 @@ export function ReportsPage() {
   useEffect(() => {
     let mounted = true;
     void (async () => {
-      const sessions = await getCompletedSessions();
+      const [sessions, activeDayKeys] = await Promise.all([
+        getCompletedSessions(),
+        getUnifiedActiveDayKeys(),
+      ]);
       if (!mounted) return;
-      setSummary(getWeeklyReportSummary(sessions, new Date()));
+      setSummary(getWeeklyReportSummary(sessions, new Date(), activeDayKeys));
       setLoading(false);
     })();
     return () => {
@@ -69,7 +73,7 @@ export function ReportsPage() {
             <p className="text-xs text-ink-muted">Minutes</p>
           </div>
           <div>
-            <p className="font-headline text-lg font-700 text-ink">{summary.streakDays}</p>
+            <p className="font-headline text-lg font-700 text-ink" data-testid="reports-streak">{summary.streakDays}</p>
             <p className="text-xs text-ink-muted">Day streak</p>
           </div>
         </div>
