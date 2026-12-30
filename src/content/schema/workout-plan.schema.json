@@ -1,0 +1,20 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkoutPlan",
+  "type": "object",
+  "required": ["id","goal","durationMinutes","title","level","equipment","environment","estimatedDurationMinutes","rounds","restBetweenExercisesSec","exercises","schemaVersion"],
+  "properties": {
+    "id": {"type": "string"},
+    "goal": {"enum": ["fat_loss","strength","stamina","endurance"]},
+    "durationMinutes": {"enum": [15,20,30]},
+    "title": {"type": "string"},
+    "level": {"const": "beginner"},
+    "equipment": {"const": "none"},
+    "environment": {"const": "indoor_small_space"},
+    "estimatedDurationMinutes": {"type": "number"},
+    "rounds": {"type": "number"},
+    "restBetweenExercisesSec": {"type": "number"},
+    "schemaVersion": {"type": "string"},
+    "exercises": {"type": "array"}
+  }
+}

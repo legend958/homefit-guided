@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workout — Rest Break</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral': '#FF5A36',
+        'coral-soft': '#FFEDE9',
+        'coral-dark': '#D73E1E',
+        'teal': '#10B981',
+        'teal-soft': '#ECFDF5',
+        'teal-dark': '#059669',
+        'canvas': '#F8FAFC',
+        'card': '#FFFFFF',
+        'border-hairline': '#E2E8F0',
+        'ink': '#0F172A',
+        'ink-muted': '#64748B',
+        'light-primary': '#FF5A36',
+        'light-on-primary': '#0F172A',
+        'light-primary-container': '#FFEDE9',
+        'light-on-primary-container': '#8C1900',
+        'light-secondary': '#059669',
+        'light-on-secondary': '#1C1C1C',
+        'light-secondary-container': '#ECFDF5',
+        'light-on-secondary-container': '#005236',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#64748B',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E8F0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-timer': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Muted Top Progress Bar -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-sm flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">Completed 2 of 8</span>
+        <a href="../home-dashboard/HomeDashboard.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Exit workout" class="w-12 h-12 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </a>
+      </div>
+      <div class="w-full h-1.5 rounded-full bg-light-surface-container-low overflow-hidden" aria-hidden="true">
+        <div class="h-full w-1/4 bg-teal rounded-full"></div>
+      </div>
+    </header>
+
+    <!-- Calm Centered Rest Countdown -->
+    <main class="px-page-margin py-gutter-md flex-1 flex flex-col items-center justify-center gap-gutter-xl">
+      <div class="flex flex-col items-center gap-gutter-xs text-center">
+        <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Take a Breather</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Shake out your legs &amp; sip water</p>
+      </div>
+
+      <!-- Large Circular Rest Countdown Ring -->
+      <div class="flex flex-col items-center gap-gutter-md">
+        <div class="relative w-48 h-48 flex items-center justify-center">
+          <svg class="w-48 h-48 -rotate-90" viewBox="0 0 180 180" aria-hidden="true">
+            <circle cx="90" cy="90" r="80" stroke="#E2E8F0" stroke-width="10" fill="none"></circle>
+            <circle id="rest-ring" cx="90" cy="90" r="80" stroke="#10B981" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="502.65" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="rest-timer" class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums" data-design-text-token="display-lg-mobile">00:15</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Rest</span>
+          </div>
+        </div>
+
+        <button id="add-time-btn" type="button" class="min-h-[40px] px-5 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center gap-1.5 transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral tabular-nums">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">10s</span>
+        </button>
+      </div>
+
+      <!-- Up Next Preview Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">UP NEXT</span>
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-12 h-12 rounded-md bg-light-surface-container-low flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="14" cy="8" r="2.5"></circle>
+                <path d="M14 11L12 18M14 13L21 13M12 18L19 19L19 27M12 18L10 27"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Bodyweight Squats</h2>
+              <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">20 reps</span>
+            </div>
+          </div>
+          <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">3 of 8</span>
+        </div>
+      </article>
+    </main>
+
+    <!-- Compact Bottom Controls -->
+    <footer class="sticky bottom-0 z-20 w-full bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-lg">
+      <a href="../active-workout-player/ActiveGuidedWorkoutPlayer.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full min-h-[48px] px-6 py-3 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-headline text-label-lg inline-flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
+        <span data-design-text-token="label-lg">Skip Rest</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var remaining = 15;
+      var total = 15;
+      var circumference = 502.65;
+      var display = document.getElementById('rest-timer');
+      var ring = document.getElementById('rest-ring');
+
+      function render() {
+        var offset = circumference * (1 - Math.min(remaining, total) / total);
+        ring.setAttribute('stroke-dashoffset', offset.toFixed(2));
+        var mins = Math.floor(remaining / 60);
+        var secs = remaining % 60;
+        display.textContent = (mins < 10 ? '0' + mins : mins) + ':' + (secs < 10 ? '0' + secs : secs);
+      }
+
+      document.getElementById('add-time-btn').addEventListener('click', function () {
+        remaining += 10;
+        if (remaining > total) total = remaining;
+        render();
+      });
+
+      setInterval(function () {
+        if (remaining > 0) {
+          remaining -= 1;
+          render();
+          if (remaining === 0) {
+            display.textContent = '00:00';
+          }
+        }
+      }, 1000);
+    })();
+  </script>
+
+
+</body></html>

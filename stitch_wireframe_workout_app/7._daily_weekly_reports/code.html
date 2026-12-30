@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workout — Daily &amp; Weekly Reports</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral': '#FF5A36',
+        'coral-soft': '#FFEDE9',
+        'coral-dark': '#D73E1E',
+        'teal': '#10B981',
+        'teal-soft': '#ECFDF5',
+        'teal-dark': '#059669',
+        'canvas': '#F8FAFC',
+        'card': '#FFFFFF',
+        'border-hairline': '#E2E8F0',
+        'ink': '#0F172A',
+        'ink-muted': '#64748B',
+        'light-primary': '#FF5A36',
+        'light-on-primary': '#0F172A',
+        'light-primary-container': '#FFEDE9',
+        'light-on-primary-container': '#8C1900',
+        'light-secondary': '#059669',
+        'light-on-secondary': '#1C1C1C',
+        'light-secondary-container': '#ECFDF5',
+        'light-on-secondary-container': '#005236',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#64748B',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E8F0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-timer': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="px-page-margin pt-gutter-xl pb-24 flex flex-col gap-gutter-xl">
+      <!-- Top Header & Segmented Toggle -->
+      <header class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-2">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Progress Report</h1>
+          <a href="../workout-detail-preview/WorkoutDetailPreview.html" class="font-label text-label-md text-light-on-primary-container underline decoration-coral underline-offset-4 whitespace-nowrap">
+            <span data-design-text-token="label-md">Start Another Workout</span>
+          </a>
+        </div>
+
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Report period" class="grid grid-cols-2 p-1 rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <button role="tab" id="tab-daily" aria-selected="false" aria-controls="panel-daily" tabindex="-1" class="min-h-[40px] rounded-sm font-label text-label-md text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Daily</span>
+            </button>
+            <button role="tab" id="tab-weekly" aria-selected="true" aria-controls="panel-weekly" tabindex="0" class="min-h-[40px] rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Weekly</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Weekly Panel -->
+      <div id="panel-weekly" role="tabpanel" aria-labelledby="tab-weekly" class="flex flex-col gap-gutter-xl">
+        <!-- 3 Compact KPI Summary Tiles -->
+        <section class="grid grid-cols-3 gap-gutter-sm items-stretch" aria-label="Weekly KPIs">
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-0.5">
+            <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">4</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Sessions</span>
+          </article>
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-0.5">
+            <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">68</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Total Minutes</span>
+          </article>
+          <article class="h-full bg-light-secondary-container border border-teal rounded-lg p-gutter-md flex flex-col gap-0.5">
+            <span class="font-headline text-headline-md text-light-on-secondary-container tabular-nums" data-design-text-token="headline-md">4d</span>
+            <span class="font-label text-label-sm text-light-on-secondary-container" data-design-text-token="label-sm">Streak</span>
+          </article>
+        </section>
+
+        <!-- Weekly Consistency Bar Chart -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Weekly Consistency</h2>
+            <span class="font-label text-label-sm text-light-on-secondary-container bg-light-secondary-container px-2.5 py-0.5 rounded-full tabular-nums" data-design-text-token="label-sm">4 of 7 days</span>
+          </header>
+
+          <div class="grid grid-cols-7 gap-gutter-sm items-end h-28 pt-2">
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <div class="w-full h-16 rounded-sm bg-teal"></div>
+              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Mon</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <div class="w-full h-4 rounded-sm bg-light-surface-container-low"></div>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Tue</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <div class="w-full h-14 rounded-sm bg-teal"></div>
+              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Wed</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <div class="w-full h-20 rounded-sm bg-teal"></div>
+              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Thu</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <div class="w-full h-16 rounded-sm bg-teal"></div>
+              <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Fri</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <div class="w-full h-4 rounded-sm bg-light-surface-container-low"></div>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Sat</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <div class="w-full h-4 rounded-sm bg-light-surface-container-low"></div>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Sun</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Category Breakdown -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Category Breakdown</h2>
+          <div class="w-full h-3 rounded-full bg-light-surface-container-low overflow-hidden flex gap-0.5" aria-hidden="true">
+            <div class="h-full w-2/5 bg-coral"></div>
+            <div class="h-full w-1/4 bg-teal"></div>
+            <div class="h-full w-1/5 bg-light-on-surface"></div>
+            <div class="h-full w-[15%] bg-light-outline"></div>
+          </div>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <span class="px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Cardio 40%</span>
+            <span class="px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Strength 25%</span>
+            <span class="px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Endurance 20%</span>
+            <span class="px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Stamina 15%</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Daily Panel (hidden by default) -->
+      <div id="panel-daily" role="tabpanel" aria-labelledby="tab-daily" class="flex flex-col gap-gutter-md" hidden>
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Today&#39;s Summary</h2>
+            <span class="px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Completed</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">1 session • 18 min • 8 of 8 exercises checked</p>
+        </article>
+      </div>
+
+      <!-- Completed Workouts History List -->
+      <section class="flex flex-col gap-gutter-md" aria-label="Completed workouts">
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Completed Workouts</h2>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Quick Cardio Burn</span>
+              <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Today • 18 min • Cardio</span>
+            </div>
+            <span class="material-symbols-outlined text-[22px] text-teal-dark" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Core &amp; Posture Flow</span>
+              <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Thu • 16 min • Strength</span>
+            </div>
+            <span class="material-symbols-outlined text-[22px] text-teal-dark" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Steady Stamina Circuit</span>
+              <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">Wed • 15 min • Stamina</span>
+            </div>
+            <span class="material-symbols-outlined text-[22px] text-teal-dark" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subtle Muted Footer Note -->
+      <p class="font-body text-body-md text-light-on-surface-variant text-center" data-design-text-token="body-md">Progress is saved locally on this browser.</p>
+    </main>
+
+    <!-- Sticky 3-Tab Bottom Navigation Bar (Shell Parity with Screen 2) -->
+    <nav data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" aria-label="Primary navigation" class="sticky bottom-0 z-20 w-full bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-lg py-2 grid grid-cols-3">
+      <a href="../home-dashboard/HomeDashboard.html" class="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../home-dashboard/HomeDashboard.html#categories-section" class="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">grid_view</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Categories</span>
+      </a>
+      <a href="../daily-weekly-reports/DailyWeeklyReports.html" class="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-coral-dark" aria-current="page">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bar_chart</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Reports</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var tabDaily = document.getElementById('tab-daily');
+      var tabWeekly = document.getElementById('tab-weekly');
+      var panelDaily = document.getElementById('panel-daily');
+      var panelWeekly = document.getElementById('panel-weekly');
+
+      function selectTab(mode) {
+        var isDaily = mode === 'daily';
+        tabDaily.setAttribute('aria-selected', isDaily ? 'true' : 'false');
+        tabWeekly.setAttribute('aria-selected', isDaily ? 'false' : 'true');
+        panelDaily.hidden = !isDaily;
+        panelWeekly.hidden = isDaily;
+
+        if (isDaily) {
+          tabDaily.classList.add('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant');
+          tabWeekly.classList.remove('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant');
+        } else {
+          tabWeekly.classList.add('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant');
+          tabDaily.classList.remove('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant');
+        }
+      }
+
+      tabDaily.addEventListener('click', function () { selectTab('daily'); });
+      tabWeekly.addEventListener('click', function () { selectTab('weekly'); });
+    })();
+  </script>
+
+
+</body></html>

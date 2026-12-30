@@ -1,0 +1,15 @@
+Problem Statement
+Beginners and busy working adults who want to stay fit from home struggle to start and maintain a consistent daily workout routine because most fitness apps assume access to gym equipment, require heavy app downloads or paid subscriptions, or leave users guessing how to perform and pace each exercise correctly. As a result, users spend more time searching for suitable workouts than exercising, lose confidence in their form and progress, and frequently drop off within the first few weeks.
+Structured Breakdown
+Who: Working professionals, students, and fitness beginners exercising inside small home spaces with no equipment.
+When & Where: Short daily windows (15–30 minutes) at home on a mobile phone, without a trainer or gym setup.
+Core Pain Points:
+Relevance gap: Existing plans mix in running, outdoor drills, or dumbbells that can't be done at home.
+Execution friction: Text-only lists don't clearly show form, pacing, or rest intervals, forcing users to constantly look up videos or count manually.
+Lack of feedback: Without a simple way to check off exercises and see weekly consistency, users lose visibility into their progress.
+Current Workarounds & Why They Fail: YouTube videos (too many choices, fixed pace, no personal goal matching or tracking), gym apps (paywalls and equipment assumptions), or scattered notes (no guided timer or visual form reference).
+Why Now / Impact: Friction at the moment of starting kills daily habits. Lowering the barrier to an instant, goal-matched, guided home session directly improves Day-7 and Day-30 consistency.
+Candid PM Critique (Validate Before Building)
+Separate "discovery friction" from "motivation drop-off": This problem statement assumes users quit because workouts are hard to find, follow, and track. Validate via 5–8 quick interviews whether their real blocker is execution friction or simply habit consistency—if it's consistency, cutting reminders in V1 may hurt retention later.
+Keep the goal claim realistic: Avoid framing the problem around guaranteeing "lose 2–5 kg/month" from bodyweight workouts alone; diet dominates short-term weight change. Anchor the problem on building a repeatable home workout habit aligned to the user's goal (fat loss, strength, stamina, endurance).
+Don't leak the solution into the problem: Notice that terms like web app, Stitch, or SVG timer stay out of the problem statement—keep your discovery doc strictly anchored on the user's struggle so you can defend every feature decision later.

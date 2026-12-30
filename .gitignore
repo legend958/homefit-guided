@@ -1,0 +1,21 @@
+# Environment variables / secrets
+.env
+.env.local
+.env.*.local
+
+# Dependencies / build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# E2E test artifacts
+test-results/
+playwright-report/
+blob-report/
+
