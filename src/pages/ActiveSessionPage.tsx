@@ -8,9 +8,11 @@ import { getTodayPlan } from "@/services/storage/planCacheStorage";
 import { formatDateKey } from "@/utils/date";
 import { goalDisplayLabel } from "@/utils/labels";
 import type { WorkoutPlan } from "@/domain/types";
-import { initialSessionState } from "@/features/session/sessionTypes";
+import { initialSessionState, type SessionState } from "@/features/session/sessionTypes";
+import { clearActiveSession, loadActiveSession, saveActiveSession } from "@/utils/storage.js";
 import { sessionReducer } from "@/features/session/sessionReducer";
 import { useSessionTimer } from "@/features/session/useSessionTimer";
+import { useWakeLock } from "@/features/session/useWakeLock";
 import {
   formatSeconds,
   getCompletedCount,
@@ -54,7 +56,19 @@ export function ActiveSessionPage() {
     if (!plan || restored) return;
     let mounted = true;
     void (async () => {
-      const snapshot = await getActiveSessionSnapshot();
+      let snapshot = await getActiveSessionSnapshot();
+      if (!snapshot || snapshot.planId !== plan.id) {
+        const local = loadActiveSession();
+        if (local && local.planId === plan.id) {
+          snapshot = {
+            version: 1,
+            savedAtMs: local.savedAtMs,
+            planId: local.planId,
+            plan,
+            state: local.state as SessionState,
+          };
+        }
+      }
       if (!mounted) return;
       if (snapshot && snapshot.planId === plan.id && snapshot.state.status !== "idle" && snapshot.state.status !== "completed") {
         const enrichedSnapshotPlan = enrichPlanVisuals(snapshot.plan);
@@ -78,6 +92,7 @@ export function ActiveSessionPage() {
   }, [plan, restored, state.status]);
 
   useSessionTimer(state, dispatch);
+  useWakeLock(Boolean(plan) && state.status !== "idle" && state.status !== "completed");
 
   // If we restored and phase time already elapsed while away, advance deterministically via TICK.
   useEffect(() => {
@@ -99,6 +114,7 @@ export function ActiveSessionPage() {
     if (state.status === "idle") return;
     if (state.status === "completed") {
       void clearActiveSessionSnapshot();
+      clearActiveSession();
       return;
     }
     void saveActiveSessionSnapshot({
@@ -108,6 +124,7 @@ export function ActiveSessionPage() {
       plan,
       state,
     });
+    saveActiveSession({ planId: plan.id, savedAtMs: Date.now(), state });
   }, [plan, state]);
 
   // Best-effort save on tab hide / unload.
@@ -116,6 +133,7 @@ export function ActiveSessionPage() {
     const save = () => {
       if (state.status === "idle" || state.status === "completed") return;
       void saveActiveSessionSnapshot({ version: 1, savedAtMs: Date.now(), planId: plan.id, plan, state });
+      saveActiveSession({ planId: plan.id, savedAtMs: Date.now(), state });
     };
     const onVisibility = () => { if (document.visibilityState === "hidden") save(); };
     window.addEventListener("beforeunload", save);

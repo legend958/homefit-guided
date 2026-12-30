@@ -15,6 +15,7 @@ import type { SessionState } from "@/features/session/sessionTypes";
 import { formatSeconds } from "@/features/session/sessionSelectors";
 import { formatDateKey } from "@/utils/date";
 import { goalDisplayLabel } from "@/utils/labels";
+import { addHistoryEntry, clearActiveSession } from "@/utils/storage.js";
 
 type LocationState = { planId?: string; sessionState?: SessionState; recordId?: string } | null;
 
@@ -60,6 +61,8 @@ export function WorkoutCompletePage() {
         const toSave: SessionRecord = { ...base, id };
         await saveCompletedSession(toSave);
         await clearActiveSessionSnapshot();
+        recordHistory(resolvedPlan, navState.sessionState, toSave.id, toSave.effortRating ?? null);
+        clearActiveSession();
         if (!mounted) return;
         setRecord(toSave);
         setSessionState(navState.sessionState);
@@ -79,6 +82,19 @@ export function WorkoutCompletePage() {
       mounted = false;
     };
   }, [planId, navState?.planId, navState?.sessionState]);
+
+  function recordHistory(plan: WorkoutPlan, session: SessionState, id: string, effort: string | null) {
+    addHistoryEntry({
+      id,
+      date: (session.completedAtMs ? new Date(session.completedAtMs) : new Date()).toISOString().slice(0, 10),
+      category: goalDisplayLabel(plan.goal, plan.martialArtsStyle, plan.basketballStyle),
+      workoutTitle: plan.title,
+      durationMin: plan.durationMinutes,
+      exercisesCompleted: getSessionSummary(session, plan).completedCount,
+      totalExercises: plan.exercises.length,
+      effort,
+    });
+  }
 
   const summary = useMemo(() => {
     if (sessionState && plan) return getSessionSummary(sessionState, plan, sessionState.completedAtMs ?? Date.now());
@@ -100,6 +116,7 @@ export function WorkoutCompletePage() {
     if (!target) return;
     const updated: SessionRecord = { ...target, effortRating: rating };
     await saveCompletedSession(updated);
+    if (plan && sessionState) recordHistory(plan, sessionState, updated.id, rating);
     setRecord(updated);
   }
 

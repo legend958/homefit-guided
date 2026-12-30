@@ -22,8 +22,7 @@ async function assertRealGifs(page: Page) {
     const src = await gifs.nth(i).getAttribute("src");
     expect(src).toMatch(/^\/media\/exercises\/.+\.gif$/);
     expect(src).not.toContain("placeholder");
-    const ok = await gifs.nth(i).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
-    expect(ok, `GIF ${src} failed to load`).toBe(true);
+    await expect.poll(() => gifs.nth(i).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   }
 }
 
@@ -71,8 +70,7 @@ test("basketball goal, both style options, Groq plan, vector + GIF across pages"
   await expect(page.getByTestId("exercise-vector-svg")).toBeVisible();
   await page.getByRole("button", { name: "GIF" }).click();
   await expect(page.getByTestId("exercise-gif-img")).toBeVisible();
-  const gifOk = await page.getByTestId("exercise-gif-img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
-  expect(gifOk).toBe(true);
+  await expect.poll(() => page.getByTestId("exercise-gif-img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await assertRealGifs(page);
 
   await page.getByRole("button", { name: "Begin Session" }).click();
@@ -87,8 +85,7 @@ test("basketball goal, both style options, Groq plan, vector + GIF across pages"
   await page.getByRole("button", { name: "GIF" }).click();
   const sessionGif = page.getByTestId("exercise-gif-img");
   await expect(sessionGif).toBeVisible();
-  const sessionGifOk = await sessionGif.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
-  expect(sessionGifOk).toBe(true);
+  await expect.poll(() => sessionGif.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 
   await page.getByRole("button", { name: "Mark exercise done" }).click();
   await expect(page.getByText(/Rest/i).first()).toBeVisible();
@@ -98,7 +95,7 @@ test("basketball goal, both style options, Groq plan, vector + GIF across pages"
   await nextPreview.getByRole("button", { name: "GIF" }).click();
   const restGif = nextPreview.getByTestId("exercise-gif-img");
   await expect(restGif).toBeVisible();
-  expect(await restGif.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => restGif.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 });
 
 test("basketball offline fallback uses distinct style plans with real art", async ({ page }) => {
