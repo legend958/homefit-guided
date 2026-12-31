@@ -57,9 +57,9 @@ function mockFetch() {
 }
 
 describe("master exercise library", () => {
-  it("loads categories and levels from ./master_exercises.json without hardcoded data", async () => {
+  it("loads categories and levels from ./exercises.json without hardcoded data", async () => {
     const lib = await loadMasterExerciseLibrary(mockFetch());
-    expect(lib.sourceUrl).toMatch(/\/workout_complete_vector_library_93\/master_exercises\.json$/);
+    expect(lib.sourceUrl).toMatch(/\/exercises\.json$/);
     expect(lib.exercises).toHaveLength(3);
     expect(lib.categories).toEqual(["Basketball - Footwork", "Strength"]);
     expect(lib.levels).toEqual(["Easy", "Difficult"]);
@@ -82,7 +82,7 @@ describe("master exercise library", () => {
     expect(plan.exercises.map((e) => e.visual.src)).toEqual(
       lib.exercises.map((ex) => new URL(ex.gif_path, lib.sourceUrl).href),
     );
-    expect(plan.exercises.every((e) => e.visual.src.includes("/workout_complete_vector_library_93/vector_gifs/"))).toBe(true);
+    expect(plan.exercises.every((e) => e.visual.src.includes("/vector_gifs/"))).toBe(true);
     expect(plan.exercises[0].workType).toBe("timed");
     expect(plan.exercises[0].workSeconds).toBe(30);
     expect(plan.exercises[0].restSeconds).toBe(15);

@@ -56,7 +56,7 @@ export function ActiveSessionPage() {
   const [tickNow, setTickNow] = useState(Date.now());
   const [restored, setRestored] = useState(false);
 
-  // Optional library mode: exercises come straight from ./master_exercises.json.
+  // Optional library mode: exercises come straight from ./exercises.json.
   const [library, setLibrary] = useState<MasterExerciseLibrary | null>(null);
   const [libraryMode, setLibraryMode] = useState(false);
   const [libraryLoading, setLibraryLoading] = useState(false);
@@ -309,7 +309,7 @@ export function ActiveSessionPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-coral-dark">
             {libraryMode ? activePlan.title : plan ? goalDisplayLabel(plan.goal, plan.martialArtsStyle, plan.basketballStyle) : "Workout Session"}
           </p>
-          <p className="text-xs text-ink-muted">{libraryMode ? "Vector GIF database" : plan?.title ?? "Personalized library"}</p>
+          <p className="text-xs text-ink-muted">{libraryMode ? "Vector exercise database" : plan?.title ?? "Personalized library"}</p>
         </div>
       </div>
 
@@ -349,7 +349,7 @@ export function ActiveSessionPage() {
         {libraryError ? <p className="mt-2 text-xs text-coral-dark" role="alert">{libraryError}</p> : null}
         {libraryMode && library ? (
           <p className="mt-2 text-xs text-ink-muted" data-testid="library-count">
-            {filteredLibraryExercises.length} exercises from ./master_exercises.json
+            {filteredLibraryExercises.length} exercises from ./exercises.json
           </p>
         ) : null}
       </Card>

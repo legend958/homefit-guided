@@ -72,7 +72,7 @@ Persistence uses IndexedDB (`homefit-guided` DB, `kv` store) with `localStorage`
 
 ## JSON exercise library & personal progress
 
-- `public/workout_complete_vector_library_93/master_exercises.json` is the single runtime source for 93 exercises (15 categories, Easy/Moderate/Difficult levels, `gif_path`), with matching looping GIFs in `vector_gifs/`. Exercise data is never duplicated in JS: the app fetches the JSON, derives filter options from `categories` / `difficulty_tiers`, and resolves `gif_path` relative to the JSON URL.
+- `public/exercises.json` is the single runtime source for 93 exercises (15 categories, Easy/Moderate/Difficult levels, `gif_path`), with matching looping GIFs in `vector_gifs/`. Exercise data is never duplicated in JS: the app fetches the JSON, derives filter options from `categories` / `difficulty_tiers`, and resolves `gif_path` relative to the JSON URL.
 - **Active Session → Use Workout Library** toggles the player to JSON-driven mode with Category and Level filters, rendering each exercise's `gif_path` in the main demo, form-cues reference, and filtered exercise strip. Marking an exercise done records it in `hfg:libraryProgress`.
 - **`/personalized` (My Workouts)** provides:
   - A Personalized Exercises list: add/remove any library exercise; each exercise and all 15 categories show SVG completion rings. Adding an exercise to Personalized also contributes to its category ring (with a `★` count), its body-chart zones, and the unified daily streak.

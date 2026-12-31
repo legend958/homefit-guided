@@ -1,10 +1,10 @@
 // Workout PWA service worker - versioned offline-first cache.
-const CACHE_NAME = "workout-cache-v2";
+const CACHE_NAME = "workout-cache-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./workout_complete_vector_library_93/master_exercises.json",
+  "./exercises.json",
   "./workouts.json", // optional future exercise data network-first
   "./icons/icon.svg",
   "./icons/icon-192.png",

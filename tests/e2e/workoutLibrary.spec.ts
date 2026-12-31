@@ -35,11 +35,11 @@ async function startGeneratedSession(page: Page) {
   await expect(page).toHaveURL(/\/workout\/.+\/session$/);
 }
 
-test("active player loads ./master_exercises.json, filters by category/level, and renders vector_gifs", async ({ page }) => {
+test("active player loads ./exercises.json, filters by category/level, and renders vector_gifs", async ({ page }) => {
   await startGeneratedSession(page);
   await expect(page.getByTestId("exercise-animation")).toBeVisible();
 
-  const master = await (await page.request.get("/workout_complete_vector_library_93/master_exercises.json")).json();
+  const master = await (await page.request.get("/exercises.json")).json();
   const category: string = master.categories.find((c: string) => c.includes("Footwork"));
   const level: string = Object.keys(master.difficulty_tiers)[0];
   const expected = master.exercises.find(
@@ -79,7 +79,7 @@ test("active player loads ./master_exercises.json, filters by category/level, an
 
 test("home level pills, smart warm up/main/cool down session, GIF mirror and rest_sec", async ({ page }) => {
   await startGeneratedSession(page);
-  const master = await (await page.request.get("/workout_complete_vector_library_93/master_exercises.json")).json();
+  const master = await (await page.request.get("/exercises.json")).json();
 
   await page.goto("/home");
   const pills = page.getByTestId("level-filter");

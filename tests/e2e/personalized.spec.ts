@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test("personalized exercises, completion rings, body chart, goals, recommendations and streak", async ({ page }) => {
-  const master = await (await page.request.get("/workout_complete_vector_library_93/master_exercises.json")).json();
+  const master = await (await page.request.get("/exercises.json")).json();
   const first = master.exercises[0] as { id: string; name: string; category: string; level: string; gif_path: string };
   const second = master.exercises[1] as { id: string; name: string };
 
