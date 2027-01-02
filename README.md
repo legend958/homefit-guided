@@ -70,6 +70,13 @@ E2E tests intercept `/api/groq/**` with deterministic responses, so they do **no
 
 Persistence uses IndexedDB (`homefit-guided` DB, `kv` store) with `localStorage` fallback for plans/sessions; library progress uses `localStorage`.
 
+## Profile, health report & BMI calculator
+
+- The profile icon at the top right of Home, Reports, My Workouts, and profile pages shows your uploaded photo (or a default avatar) and opens `/profile`.
+- `/profile` stores your name, age, weight, height, metric/imperial units, and an optional downscaled profile photo locally (`workout_profile` in `localStorage`). BMI is auto-calculated from weight and height and displayed immediately alongside its WHO category and healthy weight range.
+- `/profile/health-report` combines your BMI, profile vitals, weekly workout consistency, streak, and body-impact chart.
+- `/profile/bmi-calculator` recalculates BMI live and can save measurements back to your profile.
+
 ## JSON exercise library & personal progress
 
 - `public/exercises.json` is the single runtime source for 93 exercises (15 categories, Easy/Moderate/Difficult levels, `gif_path`), with matching looping GIFs in `vector_gifs/`. Exercise data is never duplicated in JS: the app fetches the JSON, derives filter options from `categories` / `difficulty_tiers`, and resolves `gif_path` relative to the JSON URL.

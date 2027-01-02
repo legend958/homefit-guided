@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button, Card, PageHeader } from "@/components/ui";
+import { ProfileAvatarButton } from "@/components/profile/ProfileAvatarButton";
 import { BodyChart } from "@/features/workoutLibrary/BodyChart";
 import { CompletionRing } from "@/features/workoutLibrary/CompletionRing";
 import {
@@ -139,6 +140,7 @@ export function PersonalizedPage() {
         eyebrow="Personal Progress"
         title="My Workouts"
         subtitle="Build your personalized library, track every category, and keep your streak alive."
+        rightSlot={<ProfileAvatarButton />}
       />
 
       <div className="mt-4 flex flex-wrap gap-2">

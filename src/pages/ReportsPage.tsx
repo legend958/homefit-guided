@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, PageHeader } from "@/components/ui";
+import { ProfileAvatarButton } from "@/components/profile/ProfileAvatarButton";
 import { getCompletedSessions } from "@/services/storage/sessionStorage";
 import { getWeeklyReportSummary } from "@/features/reports/reportSelectors";
 import { getUnifiedActiveDayKeys } from "@/features/workoutLibrary/activity";
@@ -40,6 +41,7 @@ export function ReportsPage() {
         eyebrow="Progress Report"
         title="Your consistency"
         subtitle="Track your habit with simple, local-only workout history."
+        rightSlot={<ProfileAvatarButton />}
       />
 
       <div className="mb-4 flex gap-2">

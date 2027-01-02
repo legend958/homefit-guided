@@ -8,6 +8,9 @@ const ActiveSessionPage = lazy(() => import("@/pages/ActiveSessionPage").then((m
 const WorkoutCompletePage = lazy(() => import("@/pages/WorkoutCompletePage").then((m) => ({ default: m.WorkoutCompletePage })));
 const ReportsPage = lazy(() => import("@/pages/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 const PersonalizedPage = lazy(() => import("@/pages/PersonalizedPage").then((m) => ({ default: m.PersonalizedPage })));
+const ProfilePage = lazy(() => import("@/pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
+const HealthReportPage = lazy(() => import("@/pages/HealthReportPage").then((m) => ({ default: m.HealthReportPage })));
+const BmiCalculatorPage = lazy(() => import("@/pages/BmiCalculatorPage").then((m) => ({ default: m.BmiCalculatorPage })));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 function RouteFallback() {
@@ -30,6 +33,9 @@ export function AppRoutes() {
         <Route path="/workout/:planId/complete" element={<WorkoutCompletePage />} />
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/personalized" element={<PersonalizedPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/health-report" element={<HealthReportPage />} />
+        <Route path="/profile/bmi-calculator" element={<BmiCalculatorPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>

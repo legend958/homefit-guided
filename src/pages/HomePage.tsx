@@ -2,6 +2,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui";
 import { WorkoutArtGrid } from "@/components/exercise/WorkoutArtHero";
+import { ProfileAvatarButton } from "@/components/profile/ProfileAvatarButton";
 import { getOrCreateTodayPlan, type PlanResult } from "@/features/plan/planService";
 import { getUserPreferences, saveUserPreferences } from "@/services/storage/preferencesStorage";
 import { getActiveSessionSnapshot, getCompletedSessions } from "@/services/storage/sessionStorage";
@@ -184,9 +185,12 @@ export function HomePage() {
           </h1>
           <p className="mt-1 text-sm text-ink-muted">Your no-equipment plan for today.</p>
         </div>
-        <Link to="/onboarding" className="chip max-w-[55%] text-center" aria-label="Edit goal and duration">
-          {prefs ? `Goal: ${goalDisplayLabel(prefs.goal, prefs.martialArtsStyle)}` : "Set goal"}
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link to="/onboarding" className="chip max-w-[45%] text-center" aria-label="Edit goal and duration">
+            {prefs ? `Goal: ${goalDisplayLabel(prefs.goal, prefs.martialArtsStyle)}` : "Set goal"}
+          </Link>
+          <ProfileAvatarButton />
+        </div>
       </header>
 
       {notice ? (

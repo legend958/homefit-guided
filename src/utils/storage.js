@@ -35,7 +35,7 @@ function writeJSON(key, value) {
 }
 
 /**
- * @typedef {{ age: number | null, height: number | null, weight: number | null, units: "metric" | "imperial", goal: string }} WorkoutProfile
+ * @typedef {{ name: string, photo: string | null, age: number | null, height: number | null, weight: number | null, units: "metric" | "imperial", goal: string }} WorkoutProfile
  * @typedef {{ id: string, date: string, category: string, workoutTitle: string, durationMin: number, exercisesCompleted: number, totalExercises: number, effort: string | null, synced: false }} WorkoutHistoryEntry
  * @typedef {{ planId: string, savedAtMs: number, state: unknown }} ActiveSessionSnapshot
  */
@@ -43,6 +43,8 @@ function writeJSON(key, value) {
 /** @returns {WorkoutProfile} */
 export function loadProfile() {
   return readJSON(STORAGE_KEYS.profile, {
+    name: "",
+    photo: null,
     age: null,
     height: null,
     weight: null,
